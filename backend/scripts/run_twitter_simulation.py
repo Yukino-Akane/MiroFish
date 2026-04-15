@@ -46,6 +46,9 @@ else:
     if os.path.exists(_backend_env):
         load_dotenv(_backend_env)
 
+from app.utils.openai_compat import build_camel_model_factory_kwargs
+from app.utils.oasis_interview_compat import apply_oasis_interview_patch
+
 
 import re
 
@@ -129,6 +132,8 @@ except ImportError as e:
     print(f"错误: 缺少依赖 {e}")
     print("请先安装: pip install oasis-ai camel-ai")
     sys.exit(1)
+
+apply_oasis_interview_patch()
 
 
 # IPC相关常量
@@ -457,6 +462,10 @@ class TwitterSimulationRunner:
         return ModelFactory.create(
             model_platform=ModelPlatformType.OPENAI,
             model_type=llm_model,
+            **build_camel_model_factory_kwargs(
+                api_key=os.environ["OPENAI_API_KEY"],
+                base_url=llm_base_url,
+            ),
         )
     
     def _get_active_agents_for_round(

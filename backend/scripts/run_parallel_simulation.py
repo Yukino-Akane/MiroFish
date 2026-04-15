@@ -102,6 +102,9 @@ else:
         load_dotenv(_backend_env)
         print(f"已加载环境配置: {_backend_env}")
 
+from app.utils.openai_compat import build_camel_model_factory_kwargs
+from app.utils.oasis_interview_compat import apply_oasis_interview_patch
+
 
 class MaxTokensWarningFilter(logging.Filter):
     """过滤掉 camel-ai 关于 max_tokens 的警告（我们故意不设置 max_tokens，让模型自行决定）"""
@@ -172,6 +175,8 @@ except ImportError as e:
     print(f"错误: 缺少依赖 {e}")
     print("请先安装: pip install oasis-ai camel-ai")
     sys.exit(1)
+
+apply_oasis_interview_patch()
 
 
 # Twitter可用动作（不包含INTERVIEW，INTERVIEW只能通过ManualAction手动触发）
@@ -1034,6 +1039,10 @@ def create_model(config: Dict[str, Any], use_boost: bool = False):
     return ModelFactory.create(
         model_platform=ModelPlatformType.OPENAI,
         model_type=llm_model,
+        **build_camel_model_factory_kwargs(
+            api_key=os.environ["OPENAI_API_KEY"],
+            base_url=llm_base_url,
+        ),
     )
 
 
